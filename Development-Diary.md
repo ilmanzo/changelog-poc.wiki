@@ -501,9 +501,9 @@ Three reasons:
    because the two sources have slightly different coverage -- a package not yet in the local
    clone may already be in the API's index.
 
-3. **Future analytics.** The API also exposes `/api/v1/analytics/search` with `scope=bugs,openqa,gitlog`.
-   That opens the door to "which bugs are associated with tests for this package?" -- a future
-   `find_bugs_in_tests` tool without new data ingestion.
+3. **Bugzilla analytics.** The API also exposes `/api/v1/analytics/search` with `scope=bugs`.
+   The `find_bugs_in_tests(package)` tool queries this endpoint to return Bugzilla bugs
+   mentioning a package -- cached 24h in the `testcatalog_bugs` table (migration 006).
 
 ### What changed
 
@@ -526,6 +526,33 @@ and falls back to cached rows with a WARNING banner when the API is unreachable.
 
 Read endpoints are public -- no credentials required. A Bearer JWT is accepted for write
 operations (summary reviews). `TESTCATALOG_API_KEY` env var carries the token when set.
+
+### find_bugs_in_tests
+
+Shipped alongside `rpm-mcp doctor`. Calls `GET /api/v1/analytics/search?q=<package>&scope=bugs`
+and returns Bugzilla bugs mentioning the package, formatted as:
+
+```
+Bugs for systemd (10 results):
+  [RESOLVED  ] bsc#1234567 -- systemd-maintainers@suse.de
+    [Basesystem, Normal] systemd fails to start on some BIOS configurations
+```
+
+Results are cached 24h in `testcatalog_bugs (id, package_id, bug_id, summary, status, severity,
+component, assigned_to, resolution)`. The stale-data WARNING banner fires on API failure
+exactly as it does for changelog sources.
+
+### Demo
+
+*Asking: "Show me Bugzilla bugs filed for systemd, the openQA tests that cover systemd, and the most recent changelog entries. Are there any open bugs about features that lack test coverage? Summarise the QA triage status."*
+
+![Bugs triage demo -- systemd](https://raw.githubusercontent.com/ilmanzo/changelog-poc/main/docs/vhs/demo_bugs.gif)
+
+*Asking: "Show me Bugzilla bugs filed for openssl, the openQA tests that cover openssl, and the most recent changelog entries. Are there any open bugs about features that lack test coverage? Summarise the QA triage status."*
+
+![Bugs triage demo -- openssl](https://raw.githubusercontent.com/ilmanzo/changelog-poc/main/docs/vhs/demo_openssl_bugs.gif)
+
+---
 
 ## What's next
 
