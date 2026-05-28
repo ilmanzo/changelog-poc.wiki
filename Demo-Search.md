@@ -1,0 +1,16 @@
+> _This page is auto-generated from [`docs/vhs/demo_search.md`](https://github.com/ilmanzo/changelog-poc/blob/main/docs/vhs/demo_search.md) on every push to `main`. Do not edit the wiki directly -- edit the source file._
+
+# Demo: Semantic search
+
+Find packages by topic across all cached changelog entries using vector similarity
+search (fastembed ONNX + pgvector HNSW). The query is embedded and compared against
+all 384-dim entry vectors -- no keyword matching required.
+
+**Prompt:** *"find network related packages whose changelog entries mention new command line flags in the last 2 months"*
+
+![Semantic search](https://raw.githubusercontent.com/ilmanzo/changelog-poc/main/docs/vhs/demo_search.gif)
+
+## Session output
+
+<!-- demo-output:demo_search -->
+<!-- /demo-output:demo_search -->
